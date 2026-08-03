@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResearchMind AI — Intelligent AI Research Assistant</title>
+
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Application Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+
+  <!-- Marked JS for Client-side Markdown Parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- COLLAPSIBLE SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="sidebar-header">
+        <div class="brand-logo">
+          <div class="brand-icon-box"><i class="fa-solid fa-brain"></i></div>
+          <span class="logo-text">ResearchMind</span>
+        </div>
+        <button class="sidebar-toggle-btn" id="sidebar-toggle" title="Toggle Sidebar">
+          <i class="fa-solid fa-bars-staggered"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-view="dashboard">
+          <div class="nav-icon"><i class="fa-solid fa-chart-pie"></i></div>
+          <span class="nav-label">Dashboard</span>
+        </div>
+
+        <div class="nav-item" data-view="upload">
+          <div class="nav-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+          <span class="nav-label">Upload Paper</span>
+        </div>
+
+        <div class="nav-item" data-view="chat">
+          <div class="nav-icon"><i class="fa-solid fa-comments"></i></div>
+          <span class="nav-label">AI Research Chat</span>
+        </div>
+
+        <div class="nav-item" data-view="documents">
+          <div class="nav-icon"><i class="fa-solid fa-folder-open"></i></div>
+          <span class="nav-label">Documents</span>
+          <span class="badge-count" id="badge-doc-count">0</span>
+        </div>
+
+        <div class="nav-item" data-view="summarize">
+          <div class="nav-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <span class="nav-label">Summarizer</span>
+        </div>
+
+        <div class="nav-item" data-view="citations">
+          <div class="nav-icon"><i class="fa-solid fa-quote-right"></i></div>
+          <span class="nav-label">Citations</span>
+        </div>
+
+        <div class="nav-item" data-view="notes">
+          <div class="nav-icon"><i class="fa-solid fa-book-bookmark"></i></div>
+          <span class="nav-label">Study Notes</span>
+        </div>
+
+        <div class="nav-item" data-view="compare">
+          <div class="nav-icon"><i class="fa-solid fa-code-compare"></i></div>
+          <span class="nav-label">Paper Comparison</span>
+        </div>
+
+        <div class="nav-item" data-view="search">
+          <div class="nav-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+          <span class="nav-label">Smart Search</span>
+        </div>
+
+        <div class="nav-item" data-view="insights">
+          <div class="nav-icon"><i class="fa-solid fa-lightbulb"></i></div>
+          <span class="nav-label">Insights & Timeline</span>
+        </div>
+
+        <div class="nav-item" data-view="settings">
+          <div class="nav-icon"><i class="fa-solid fa-gear"></i></div>
+          <span class="nav-label">Settings</span>
+        </div>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">AI</div>
+      <div class="user-info">
+        <span class="user-name">Researcher</span>
+        <span class="user-role">Groq llama-3.3-70b</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT WRAPPER -->
+  <main class="main-content">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-header">
+      <div class="header-title-box">
+        <h1 id="top-title">ResearchMind AI Workspace</h1>
+        <p id="top-subtitle">Accelerate literature reviews, paper analysis & synthesis</p>
+      </div>
+
+      <div class="header-actions">
+        <div class="doc-selector-btn" onclick="switchView('upload')">
+          <i class="fa-solid fa-plus" style="color: var(--primary);"></i>
+          <span>Upload Paper</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: DASHBOARD (LANDING + STATS) -->
+    <div class="view-container page-view active-view" id="view-dashboard">
+      <section class="landing-hero animate-fade-in">
+        <div class="hero-badge">
+          <i class="fa-solid fa-bolt"></i> Powered by Groq • llama-3.3-70b-versatile
+        </div>
+        <h1 class="hero-headline">Research Smarter with AI</h1>
+        <p class="hero-subtext">
+          Upload research papers, ask questions, generate multi-level summaries, compare methodologies, extract APA/BibTeX citations, and uncover novel research gaps in seconds.
+        </p>
+
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="switchView('upload')">
+            <i class="fa-solid fa-upload"></i> Upload Paper
+          </button>
+          <button class="btn-secondary" onclick="switchView('chat')">
+            <i class="fa-solid fa-comments"></i> Start Research Chat
+          </button>
+        </div>
+      </section>
+
+      <!-- STATS COUNTER GRID -->
+      <div class="grid-4">
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon indigo"><i class="fa-solid fa-file-lines"></i></div>
+          </div>
+          <div class="stat-number" id="stat-papers">0</div>
+          <div class="stat-label">Papers Uploaded</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon purple"><i class="fa-solid fa-circle-question"></i></div>
+          </div>
+          <div class="stat-number" id="stat-questions">0</div>
+          <div class="stat-label">Questions Asked</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon emerald"><i class="fa-solid fa-list-check"></i></div>
+          </div>
+          <div class="stat-number" id="stat-summaries">0</div>
+          <div class="stat-label">Summaries Generated</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon amber"><i class="fa-solid fa-quote-left"></i></div>
+          </div>
+          <div class="stat-number" id="stat-citations">0</div>
+          <div class="stat-label">Citations Extracted</div>
+        </div>
+      </div>
+
+      <!-- RECENT RESEARCH & UPLOADS -->
+      <div class="glass-panel">
+        <div class="panel-header">
+          <h3><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i> Recent Research Papers</h3>
+          <button class="btn-secondary" style="padding: 6px 14px; font-size: 0.8rem;" onclick="switchView('documents')">View All</button>
+        </div>
+        <div class="grid-2" id="recent-docs-grid">
+          <!-- Dynamic Document Cards injected here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: DOCUMENT UPLOAD -->
+    <div class="view-container page-view" id="view-upload">
+      <div class="glass-panel animate-scale-up">
+        <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 8px;">Upload Research Paper</h2>
+        <p style="color: var(--text-muted); margin-bottom: 24px;">Support PDF, DOCX, and TXT documents up to 20MB.</p>
+
+        <div class="upload-zone" id="drop-zone">
+          <input type="file" id="file-input" accept=".pdf,.docx,.txt,.md" style="display: none;">
+          <div class="upload-icon-box">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <div class="upload-title">Drag & Drop your research paper here</div>
+          <div class="upload-subtext">or click to browse your files</div>
+          <button class="btn-primary" onclick="document.getElementById('file-input').click(); event.stopPropagation();">Select File</button>
+        </div>
+
+        <div class="glass-panel" id="upload-progress-card" style="display: none; margin-top: 24px;">
+          <div style="font-weight: 600; margin-bottom: 10px;" id="upload-progress-text">Uploading file...</div>
+          <div style="background: rgba(255,255,255,0.08); height: 10px; border-radius: 6px; overflow: hidden;">
+            <div id="upload-progress-bar" style="background: linear-gradient(90deg, var(--primary), var(--accent)); height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+          </div>
+        </div>
+
+        <div id="upload-preview-box"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: AI CHAT (ChatGPT Style) -->
+    <div class="view-container page-view" id="view-chat">
+      <div class="chat-container">
+        <!-- Top Toolbar -->
+        <div style="padding: 16px 24px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background: rgba(17,24,39,0.5);">
+          <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+            <i class="fa-solid fa-paperclip" style="color: var(--primary);"></i>
+            <select class="document-select chat-input" id="chat-doc-select" style="max-width: 380px; padding: 8px 12px;">
+              <option value="">-- Select a Research Paper --</option>
+            </select>
+          </div>
+          <button class="btn-secondary" id="chat-clear-btn" style="padding: 6px 14px; font-size: 0.8rem;">
+            <i class="fa-solid fa-trash"></i> Clear Chat
+          </button>
+        </div>
+
+        <!-- Prompt Chips -->
+        <div class="prompt-chips">
+          <div class="prompt-chip">Summarize this paper</div>
+          <div class="prompt-chip">Explain methodology</div>
+          <div class="prompt-chip">Find limitations</div>
+          <div class="prompt-chip">What is the conclusion?</div>
+          <div class="prompt-chip">Explain like I'm 10</div>
+          <div class="prompt-chip">Explain page 1</div>
+        </div>
+
+        <!-- Chat Messages Container -->
+        <div class="chat-history" id="chat-history">
+          <div class="empty-state">
+            <div class="empty-icon">🤖</div>
+            <div class="empty-title">Ask ResearchMind AI Anything</div>
+            <p>Select an uploaded research paper above and type your question below.</p>
+          </div>
+        </div>
+
+        <!-- Input Bar -->
+        <div class="chat-input-bar">
+          <input type="text" class="chat-input" id="chat-input" placeholder="Ask a question about your research paper...">
+          <button class="btn-primary" id="chat-send-btn" style="padding: 14px 20px;">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: SUMMARIZER -->
+    <div class="view-container page-view" id="view-summarize">
+      <div class="glass-panel">
+        <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 16px;">AI Research Summarizer</h2>
+        <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
+          <select class="document-select chat-input" id="summarize-doc-select" style="flex: 1; min-width: 250px;">
+            <option value="">-- Select a Research Paper --</option>
+          </select>
+          <select class="chat-input" id="summarize-type-select" style="width: 220px;">
+            <option value="detailed">Detailed Summary</option>
+            <option value="short">Short Executive Summary</option>
+            <option value="bullet">Bullet Summary</option>
+            <option value="executive">Executive C-Level Summary</option>
+            <option value="highlights">Top Research Highlights</option>
+            <option value="contributions">Novel Contributions</option>
+            <option value="limitations">Limitations & Bottlenecks</option>
+            <option value="future">Future Work & Scope</option>
+            <option value="methodology">Methodology & Formulas</option>
+            <option value="dataset">Dataset Used</option>
+            <option value="results">Experimental Results</option>
+          </select>
+          <button class="btn-primary" id="summarize-btn">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Summary
+          </button>
+        </div>
+
+        <div id="summary-result-box" style="min-height: 200px;">
+          <div class="empty-state">
+            <div class="empty-icon">✨</div>
+            <div class="empty-title">Select a Paper & Summary Type</div>
+            <p>Generate precise, structured summaries using Groq llama-3.3-70b AI.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 5: CITATIONS -->
+    <div class="view-container page-view" id="view-citations">
+      <div class="glass-panel">
+        <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 16px;">Citation Generator</h2>
+        <div style="display: flex; gap: 16px; margin-bottom: 24px;">
+          <select class="document-select chat-input" id="citation-doc-select" style="flex: 1;">
+            <option value="">-- Select a Research Paper --</option>
+          </select>
+          <button class="btn-primary" id="citation-btn">
+            <i class="fa-solid fa-quote-right"></i> Format Citations
+          </button>
+        </div>
+
+        <div id="citation-result-box">
+          <div class="empty-state">
+            <div class="empty-icon">📜</div>
+            <div class="empty-title">Generate Standardized Citations</div>
+            <p>Supports APA (7th), MLA (9th), IEEE, Chicago, and BibTeX format.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 6: STUDY NOTES -->
+    <div class="view-container page-view" id="view-notes">
+      <div class="glass-panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 16px;">
+          <div>
+            <h2 style="font-size: 1.4rem; font-weight: 700;">Research Study Notes</h2>
+            <p style="color: var(--text-muted); font-size: 0.88rem;">Auto-generated notebook entries with PDF export support</p>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <select class="document-select chat-input" id="notes-doc-select" style="min-width: 250px;">
+              <option value="">-- Select a Research Paper --</option>
+            </select>
+            <button class="btn-primary" id="gen-notes-btn">
+              <i class="fa-solid fa-pen-nib"></i> Generate Study Notebook
+            </button>
+          </div>
+        </div>
+
+        <div id="notes-list-container">
+          <!-- Saved notes render here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 7: PAPER COMPARISON -->
+    <div class="view-container page-view" id="view-compare">
+      <div class="glass-panel">
+        <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 16px;">Side-by-Side Paper Comparison</h2>
+        <p style="color: var(--text-muted); margin-bottom: 24px;">Compare objectives, methodology, datasets, accuracy, and limitations across two papers.</p>
+
+        <div class="grid-2" style="margin-bottom: 20px;">
+          <div>
+            <label style="font-weight: 600; margin-bottom: 8px; display: block;">Paper 1</label>
+            <select class="document-select chat-input" id="compare-doc1-select">
+              <option value="">-- Select First Paper --</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-weight: 600; margin-bottom: 8px; display: block;">Paper 2</label>
+            <select class="document-select chat-input" id="compare-doc2-select">
+              <option value="">-- Select Second Paper --</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 24px;">
+          <button class="btn-primary" id="compare-btn" style="padding: 12px 32px;">
+            <i class="fa-solid fa-code-compare"></i> Compare Papers Now
+          </button>
+        </div>
+
+        <div id="compare-result-box"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 8: SMART SEARCH -->
+    <div class="view-container page-view" id="view-search">
+      <div class="glass-panel">
+        <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 16px;">Smart In-Document Search</h2>
+        <div style="display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap;">
+          <input type="text" class="chat-input" id="search-input" placeholder="Enter keyword or search phrase..." style="flex: 1; min-width: 250px;">
+          <select class="document-select chat-input" id="search-doc-select" style="width: 250px;">
+            <option value="">-- Search All Uploaded Papers --</option>
+          </select>
+          <button class="btn-primary" id="search-btn">
+            <i class="fa-solid fa-magnifying-glass"></i> Search
+          </button>
+        </div>
+
+        <div id="search-results-box"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 9: AI INSIGHTS & TIMELINE -->
+    <div class="view-container page-view" id="view-insights">
+      <div class="glass-panel">
+        <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 16px;">AI Insights & Research Timeline</h2>
+        <div style="display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap;">
+          <select class="document-select chat-input" id="insights-doc-select" style="flex: 1; min-width: 250px;">
+            <option value="">-- Select a Research Paper --</option>
+          </select>
+          <button class="btn-primary" id="insights-btn">
+            <i class="fa-solid fa-lightbulb"></i> Extract AI Insights
+          </button>
+          <button class="btn-secondary" id="timeline-btn">
+            <i class="fa-solid fa-timeline"></i> Generate Timeline
+          </button>
+        </div>
+
+        <div id="insights-display-box"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 10: DOCUMENTS TABLE VIEW -->
+    <div class="view-container page-view" id="view-documents">
+      <div class="glass-panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+          <h2 style="font-size: 1.4rem; font-weight: 700;">Document Library</h2>
+          <button class="btn-primary" onclick="switchView('upload')">
+            <i class="fa-solid fa-upload"></i> Upload New
+          </button>
+        </div>
+
+        <div id="documents-table-box">
+          <!-- Dynamic documents list -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 11: SETTINGS -->
+    <div class="view-container page-view" id="view-settings">
+      <div class="glass-panel">
+        <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 20px;">Settings & System Status</h2>
+        
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color);">
+            <div style="font-weight: 700; margin-bottom: 4px;">AI Model Backend</div>
+            <p style="color: var(--text-muted); font-size: 0.88rem;">Groq API Engine running <code style="color: #A5B4FC;">llama-3.3-70b-versatile</code></p>
+          </div>
+
+          <div style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color);">
+            <div style="font-weight: 700; margin-bottom: 4px;">Database Engine</div>
+            <p style="color: var(--text-muted); font-size: 0.88rem;">SQLite local storage (<code style="color: #34D399;">database.db</code>)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Application JavaScript Files -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+<script src="{{ url_for('static', filename='js/features.js') }}"></script>
+
+</body>
+</html>
